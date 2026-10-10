@@ -1,0 +1,56 @@
+---
+import type { Product } from '../data';
+
+interface Props {
+  structure: Product['structure'];
+}
+
+const { structure } = Astro.props;
+const tiers = [
+  { label: 'Top', value: structure.top },
+  { label: 'Heart', value: structure.heart },
+  { label: 'Base', value: structure.base },
+];
+---
+
+<dl class="scent-notes">
+  {
+    tiers.map((tier) => (
+      <div>
+        <dt>{tier.label}</dt>
+        <dd>{tier.value}</dd>
+      </div>
+    ))
+  }
+</dl>
+
+<style>
+  .scent-notes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-block: 1px solid var(--color-rule);
+  }
+  .scent-notes div {
+    padding: var(--space-s) 0.75rem;
+  }
+  .scent-notes div:first-child {
+    padding-left: 0;
+  }
+  .scent-notes div + div {
+    border-left: 1px solid var(--color-rule);
+  }
+  dt {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+  dd {
+    margin-top: 0.25rem;
+    font-family: var(--font-heading);
+    font-size: var(--step-1);
+    line-height: 1.25;
+    color: var(--color-heading);
+  }
+</style>

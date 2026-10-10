@@ -1,0 +1,44 @@
+---
+import { formatPrice, type Product } from '../data';
+
+interface Props {
+  product: Product;
+}
+
+const { product } = Astro.props;
+---
+
+<div class="add-to-bag" data-add-to-bag={product.slug}>
+  <button class="btn btn--block" type="button">
+    Add to bag — {formatPrice(product.price)}
+  </button>
+  <p class="add-status" role="status"></p>
+</div>
+
+<script>
+  import { addToBag, readBag } from '../scripts/bag';
+
+  document.querySelectorAll<HTMLElement>('[data-add-to-bag]').forEach((root) => {
+    const slug = root.dataset.addToBag!;
+    const button = root.querySelector('button')!;
+    const status = root.querySelector<HTMLElement>('.add-status')!;
+    button.addEventListener('click', () => {
+      addToBag(slug);
+      const qty = readBag().find((l) => l.slug === slug)?.qty ?? 1;
+      status.innerHTML = `Added to your bag${qty > 1 ? ` (${qty})` : ''}. <a href="/bag">View bag</a>`;
+    });
+  });
+</script>
+
+<style>
+  .add-status {
+    min-height: 1.65em;
+    margin-top: 0.75rem;
+    font-size: var(--step--1);
+  }
+  .add-status :global(a) {
+    color: var(--color-evergreen);
+    font-weight: 600;
+    text-underline-offset: 0.2em;
+  }
+</style>

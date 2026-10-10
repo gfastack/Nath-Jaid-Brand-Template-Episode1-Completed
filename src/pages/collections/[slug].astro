@@ -1,0 +1,153 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProductGrid from '../../components/ProductGrid.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { collections, getCollectionProducts, type Collection } from '../../data';
+
+export function getStaticPaths() {
+  return collections.map((collection) => ({ params: { slug: collection.slug }, props: { collection } }));
+}
+
+interface Props {
+  collection: Collection;
+}
+
+const { collection } = Astro.props;
+const products = getCollectionProducts(collection.slug);
+const count = products.length;
+---
+
+<BaseLayout
+  title={collection.name}
+  description={`${collection.tagline} ${collection.description} Shop ${products.map((p) => p.name).join(', ')}.`}
+  image={collection.hero}
+>
+  <section class="section intro" aria-labelledby="collection-title">
+    <div class="container intro-inner">
+      <Breadcrumb items={[{ label: collection.name }]} />
+      <h1 id="collection-title">{collection.name}</h1>
+      <p class="lead">{collection.description}</p>
+    </div>
+  </section>
+
+  <section class="shop" id="shop" aria-labelledby="shop-heading">
+    <div class="container">
+      <h2 id="shop-heading" class="visually-hidden">Shop the {collection.name}</h2>
+
+      <div class="filters" data-filters hidden>
+        <p class="filters-label" id="filters-label">Shop by scent mood</p>
+        <ul role="list" class="filter-list" aria-labelledby="filters-label">
+          <li><button type="button" class="chip" data-filter="" aria-pressed="true">All</button></li>
+          {
+            collection.moods.map((mood) => (
+              <li>
+                <button type="button" class="chip" data-filter={mood.slug} aria-pressed="false">
+                  {mood.label}
+                </button>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="filter-status" role="status" data-filter-status>
+          Showing all {count} candles
+        </p>
+      </div>
+
+      <ProductGrid products={products} headingLevel="h3" />
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const filters = document.querySelector<HTMLElement>('[data-filters]');
+  const grid = document.querySelector<HTMLElement>('[data-product-grid]');
+
+  if (filters && grid) {
+    filters.hidden = false;
+    const buttons = [...filters.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+    const items = [...grid.querySelectorAll<HTMLElement>('li[data-mood]')];
+    const status = filters.querySelector<HTMLElement>('[data-filter-status]')!;
+
+    const apply = (mood: string, updateUrl = true) => {
+      const valid = buttons.some((b) => b.dataset.filter === mood) ? mood : '';
+      let shown = 0;
+      items.forEach((item) => {
+        item.hidden = Boolean(valid) && item.dataset.mood !== valid;
+        if (!item.hidden) shown++;
+      });
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === valid)));
+      const label = buttons.find((b) => b.dataset.filter === valid)?.textContent?.trim();
+      status.textContent = valid
+        ? `Showing ${shown} ${shown === 1 ? 'candle' : 'candles'} · ${label}`
+        : `Showing all ${items.length} candles`;
+
+      if (updateUrl) {
+        const url = new URL(location.href);
+        if (valid) url.searchParams.set('mood', valid);
+        else url.searchParams.delete('mood');
+        history.replaceState(null, '', url);
+      }
+    };
+
+    buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.filter ?? '')));
+    apply(new URLSearchParams(location.search).get('mood') ?? '', false);
+  }
+</script>
+
+<style>
+  .intro {
+    padding-bottom: var(--space-l);
+  }
+  .intro-inner {
+    display: grid;
+    gap: var(--space-s);
+  }
+  .shop {
+    padding-bottom: var(--space-xl);
+  }
+  .filters {
+    display: grid;
+    gap: 0.75rem;
+    margin-bottom: var(--space-l);
+    padding-top: var(--space-m);
+    border-top: 1px solid var(--color-rule);
+  }
+  .filters[hidden] {
+    display: none;
+  }
+  .filters-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .filter-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .chip {
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--color-rule);
+    border-radius: 999px;
+    background: transparent;
+    font-size: var(--step--1);
+    color: var(--color-charcoal);
+    transition:
+      background-color 0.2s var(--ease),
+      border-color 0.2s var(--ease);
+  }
+  .chip:hover {
+    border-color: var(--color-evergreen);
+  }
+  .chip[aria-pressed='true'] {
+    border-color: var(--color-evergreen);
+    background: var(--color-evergreen);
+    color: var(--color-warm-cream);
+  }
+  .filter-status {
+    font-size: var(--step--1);
+    color: var(--color-muted);
+  }
+</style>

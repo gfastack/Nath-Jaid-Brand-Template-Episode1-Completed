@@ -1,0 +1,110 @@
+---
+import { Picture } from 'astro:assets';
+import type { Product } from '../data';
+
+interface Props {
+  product: Product;
+}
+
+const { product } = Astro.props;
+const { images } = product;
+---
+
+<div class="gallery" data-gallery>
+  <div class="gallery-stage">
+    {
+      images.length ? (
+        images.map((image, i) => (
+          <div class="gallery-slide" data-slide hidden={i !== 0}>
+            <Picture
+              src={image.src}
+              alt={image.alt}
+              formats={['avif']}
+              fallbackFormat="webp"
+              widths={[480, 720, 960, 1122]}
+              sizes="(min-width: 60em) 50vw, 100vw"
+              loading={i === 0 ? 'eager' : 'lazy'}
+              fetchpriority={i === 0 ? 'high' : undefined}
+            />
+          </div>
+        ))
+      ) : (
+        <div class="placeholder" role="img" aria-label={`Placeholder — ${product.name} photography coming soon`}>
+          Image coming soon
+        </div>
+      )
+    }
+  </div>
+
+  {
+    images.length > 1 && (
+      <ul role="list" class="gallery-thumbs" aria-label={`${product.name} images`}>
+        {images.map((image, i) => (
+          <li>
+            <button type="button" data-thumb={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+              <Picture src={image.src} alt="" formats={['avif']} fallbackFormat="webp" widths={[160]} sizes="5rem" />
+              <span class="visually-hidden">Show image {i + 1} of {images.length}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((gallery) => {
+    const slides = gallery.querySelectorAll<HTMLElement>('[data-slide]');
+    const thumbs = gallery.querySelectorAll<HTMLButtonElement>('[data-thumb]');
+    thumbs.forEach((thumb) =>
+      thumb.addEventListener('click', () => {
+        const index = Number(thumb.dataset.thumb);
+        slides.forEach((s, i) => (s.hidden = i !== index));
+        thumbs.forEach((t, i) => t.setAttribute('aria-pressed', String(i === index)));
+      }),
+    );
+  });
+</script>
+
+<style>
+  .gallery {
+    display: grid;
+    gap: var(--space-s);
+  }
+  .gallery-stage {
+    aspect-ratio: 4 / 5;
+    background: var(--color-soft-ivory);
+    overflow: hidden;
+  }
+  .gallery-slide,
+  .gallery-slide :global(picture) {
+    height: 100%;
+  }
+  .gallery-slide :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .gallery-thumbs {
+    display: flex;
+    gap: 0.75rem;
+  }
+  .gallery-thumbs button {
+    width: 5rem;
+    padding: 0;
+    border: 1px solid transparent;
+    background: none;
+    opacity: 0.7;
+  }
+  .gallery-thumbs button[aria-pressed='true'] {
+    border-color: var(--color-evergreen);
+    opacity: 1;
+  }
+  .placeholder {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    border: 1px dashed var(--color-rule);
+    color: var(--color-muted);
+  }
+</style>

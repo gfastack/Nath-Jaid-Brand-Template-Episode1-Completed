@@ -1,0 +1,31 @@
+---
+// Approved Concept 1 wordmark (derived by scripts/build-logos.mjs from brand/logo).
+interface Props {
+  variant?: 'wordmark' | 'lockup-cream';
+  class?: string;
+  eager?: boolean;
+}
+const { variant = 'wordmark', class: className, eager = false } = Astro.props;
+const files = {
+  wordmark: { src: '/brand/wordmark.svg', width: 950, height: 148 },
+  'lockup-cream': { src: '/brand/wordmark-lockup-cream.svg', width: 950, height: 216 },
+};
+const file = files[variant];
+---
+
+<img
+  src={file.src}
+  width={file.width}
+  height={file.height}
+  alt="NATH & JAID"
+  class:list={['logo', className]}
+  loading={eager ? 'eager' : 'lazy'}
+  decoding="async"
+/>
+
+<style>
+  .logo {
+    width: auto;
+    height: 100%;
+  }
+</style>

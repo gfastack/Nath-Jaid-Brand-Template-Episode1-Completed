@@ -1,0 +1,76 @@
+---
+---
+
+<section class="section section--ivory newsletter" aria-labelledby="newsletter-heading">
+  <div class="container newsletter-inner">
+    <div class="section-head">
+      <p class="eyebrow">Early access</p>
+      <h2 id="newsletter-heading">Be the first to know when a new season arrives.</h2>
+      <p class="muted">Join the list for early access to future collections and limited releases.</p>
+    </div>
+
+    <form
+      class="newsletter-form"
+      data-enhanced-form
+      data-success="Thank you — you're on the list. We'll let you know when the next collection arrives."
+    >
+      <div class="field">
+        <label for="newsletter-email">Email address</label>
+        <div class="input-row">
+          <input
+            class="input"
+            id="newsletter-email"
+            name="email"
+            type="email"
+            autocomplete="email"
+            required
+            data-label="Email address"
+            aria-describedby="newsletter-email-error"
+          />
+          <button class="btn" type="submit">Sign up</button>
+        </div>
+        <p class="field-error" id="newsletter-email-error" aria-live="polite"></p>
+      </div>
+      <p class="form-status" role="status" data-form-status></p>
+    </form>
+  </div>
+</section>
+
+<script>
+  import { enhanceForms } from '../scripts/forms';
+  enhanceForms();
+</script>
+
+<style>
+  .newsletter-inner {
+    display: grid;
+    gap: var(--space-l);
+    align-items: end;
+  }
+  .newsletter .section-head {
+    margin: 0;
+  }
+  .newsletter h2 {
+    font-size: var(--step-3);
+  }
+  .input-row {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .form-status {
+    margin-top: var(--space-s);
+    color: var(--color-evergreen);
+    font-weight: 500;
+  }
+  @media (min-width: 30em) {
+    .input-row {
+      grid-template-columns: 1fr auto;
+    }
+  }
+  @media (min-width: 60em) {
+    .newsletter-inner {
+      grid-template-columns: 1.1fr 1fr;
+      gap: var(--space-2xl);
+    }
+  }
+</style>

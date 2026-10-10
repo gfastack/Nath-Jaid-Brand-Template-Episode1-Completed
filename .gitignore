@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+# Generated from brand/logo by scripts/build-logos.mjs
+public/brand/

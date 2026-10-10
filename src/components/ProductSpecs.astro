@@ -1,0 +1,38 @@
+---
+import type { Spec } from '../data';
+
+interface Props {
+  specs: Spec[];
+}
+
+const { specs } = Astro.props;
+---
+
+<dl class="specs">
+  {
+    specs.map((spec) => (
+      <div>
+        <dt>{spec.label}</dt>
+        <dd>{spec.value}</dd>
+      </div>
+    ))
+  }
+</dl>
+
+<style>
+  .specs div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-s);
+    padding-block: 0.7rem;
+    border-bottom: 1px solid var(--color-rule);
+    font-size: var(--step--1);
+  }
+  dt {
+    color: var(--color-muted);
+  }
+  dd {
+    text-align: right;
+    font-weight: 500;
+  }
+</style>

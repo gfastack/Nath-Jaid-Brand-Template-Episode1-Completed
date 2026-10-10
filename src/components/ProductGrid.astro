@@ -1,0 +1,39 @@
+---
+import ProductCard from './ProductCard.astro';
+import type { Product } from '../data';
+
+interface Props {
+  products: Product[];
+  headingLevel?: 'h2' | 'h3';
+  columns?: 3 | 4;
+  id?: string;
+}
+
+const { products, headingLevel, columns = 4, id } = Astro.props;
+---
+
+<ul role="list" class="product-grid" style={`--cols: ${columns}`} id={id} data-product-grid>
+  {
+    products.map((product) => (
+      <li data-mood={product.mood}>
+        <ProductCard product={product} headingLevel={headingLevel} />
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-l) clamp(0.75rem, 2.5vw, 2rem);
+  }
+  .product-grid li[hidden] {
+    display: none;
+  }
+  @media (min-width: 64em) {
+    .product-grid {
+      grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    }
+  }
+</style>

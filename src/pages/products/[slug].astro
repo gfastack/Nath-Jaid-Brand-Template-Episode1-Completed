@@ -1,0 +1,166 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProductGallery from '../../components/ProductGallery.astro';
+import ScentNotes from '../../components/ScentNotes.astro';
+import ProductSpecs from '../../components/ProductSpecs.astro';
+import AddToBag from '../../components/AddToBag.astro';
+import ProductGrid from '../../components/ProductGrid.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import {
+  products,
+  getCollection,
+  getCollectionProducts,
+  getMood,
+  formatPrice,
+  collectionUrl,
+  type Product,
+} from '../../data';
+
+export function getStaticPaths() {
+  return products.map((product) => ({ params: { slug: product.slug }, props: { product } }));
+}
+
+interface Props {
+  product: Product;
+}
+
+const { product } = Astro.props;
+const collection = getCollection(product.collection);
+const mood = getMood(collection.slug, product.mood);
+const related = getCollectionProducts(collection.slug).filter((p) => p.slug !== product.slug);
+const specs = [...collection.specs, { label: 'Vessel', value: product.vessel }];
+---
+
+<BaseLayout
+  title={`${product.name} Candle`}
+  description={`${product.description} ${product.shortNotes.join(', ')}. 14.5 oz three-wick candle from ${collection.name}.`}
+  image={product.images[0]}
+  ogType="product"
+>
+  <section class="section product" aria-labelledby="product-title">
+    <div class="container">
+      <Breadcrumb items={[{ label: collection.name, href: collectionUrl(collection.slug) }, { label: product.name }]} />
+
+      <div class="product-layout">
+        <ProductGallery product={product} />
+
+        <div class="product-info">
+          <p class="eyebrow">
+            <a href={collectionUrl(collection.slug)}>{collection.name}</a>
+            {mood && <span> · {mood.label}</span>}
+          </p>
+          <h1 id="product-title">{product.name}</h1>
+          <p class="notes-line">{product.shortNotes.join(' · ')}</p>
+          <p class="price">{formatPrice(product.price)}</p>
+          <p class="description">{product.description}</p>
+
+          <AddToBag product={product} />
+
+          <section aria-labelledby="notes-heading" class="info-block">
+            <h2 id="notes-heading" class="info-heading">Scent notes</h2>
+            <ScentNotes structure={product.structure} />
+            <p class="muted feeling"><span class="feeling-label">The feeling:</span> {product.feeling}</p>
+          </section>
+
+          <section aria-labelledby="details-heading" class="info-block">
+            <h2 id="details-heading" class="info-heading">Details</h2>
+            <ProductSpecs specs={specs} />
+          </section>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--ivory story" aria-labelledby="story-heading">
+    <div class="container story-inner">
+      <h2 id="story-heading" class="eyebrow">The moment</h2>
+      <p class="display story-text">{product.story}</p>
+      <p class="muted">Notes of {product.scentNotes.join(', ').replace(/, ([^,]*)$/, ', and $1')}.</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="related-heading">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">{collection.name}</p>
+        <h2 id="related-heading">More for the season</h2>
+      </div>
+      <ProductGrid products={related} columns={3} />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .product {
+    padding-top: var(--space-m);
+  }
+  .product-layout {
+    margin-top: var(--space-m);
+    display: grid;
+    gap: var(--space-l);
+  }
+  .product-info {
+    display: grid;
+    gap: var(--space-s);
+    align-content: start;
+  }
+  .product-info .eyebrow a {
+    text-decoration: none;
+  }
+  .product-info .eyebrow a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+  .notes-line {
+    color: var(--color-muted);
+  }
+  .price {
+    font-size: var(--step-1);
+    font-weight: 600;
+  }
+  .description {
+    max-width: var(--measure);
+    margin-bottom: var(--space-xs);
+  }
+  .info-block {
+    display: grid;
+    gap: var(--space-s);
+    margin-top: var(--space-m);
+  }
+  .info-heading {
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-evergreen);
+  }
+  .feeling {
+    font-size: var(--step--1);
+  }
+  .feeling-label {
+    font-weight: 600;
+    color: var(--color-charcoal);
+  }
+
+  .story-inner {
+    display: grid;
+    gap: var(--space-m);
+    justify-items: center;
+    max-width: 52rem;
+    text-align: center;
+  }
+  .story-text {
+    font-size: var(--step-3);
+    line-height: 1.2;
+    color: var(--color-heading);
+  }
+
+  @media (min-width: 60em) {
+    .product-layout {
+      grid-template-columns: 1.1fr 1fr;
+      gap: var(--space-2xl);
+      align-items: start;
+    }
+  }
+</style>

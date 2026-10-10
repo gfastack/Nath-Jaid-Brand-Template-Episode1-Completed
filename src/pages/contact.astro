@@ -1,0 +1,123 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data';
+---
+
+<BaseLayout
+  title="Contact"
+  description="Questions about a scent, a gift, or the next NATH & JAID collection? Send us a note."
+>
+  <section class="section" aria-labelledby="contact-title">
+    <div class="container contact">
+      <div class="stack contact-intro">
+        <p class="eyebrow">Contact</p>
+        <h1 id="contact-title">We’d love to hear from you.</h1>
+        <p class="lead">Questions about a scent, a gift, or the next collection? Send us a note.</p>
+        <p class="contact-email">
+          Prefer email? Write to <a href={`mailto:${site.email}`}>{site.email}</a>
+        </p>
+      </div>
+
+      <!-- Front-end only for the MVP: connect a form or email provider before launch. -->
+      <form
+        class="contact-form"
+        data-enhanced-form
+        data-success="Thank you for your note. We’ll be in touch soon."
+      >
+        <div class="field">
+          <label for="contact-name">Name</label>
+          <input
+            class="input"
+            id="contact-name"
+            name="name"
+            type="text"
+            autocomplete="name"
+            required
+            data-label="Name"
+            aria-describedby="contact-name-error"
+          />
+          <p class="field-error" id="contact-name-error" aria-live="polite"></p>
+        </div>
+
+        <div class="field">
+          <label for="contact-email">Email address</label>
+          <input
+            class="input"
+            id="contact-email"
+            name="email"
+            type="email"
+            autocomplete="email"
+            required
+            data-label="Email address"
+            aria-describedby="contact-email-error"
+          />
+          <p class="field-error" id="contact-email-error" aria-live="polite"></p>
+        </div>
+
+        <div class="field">
+          <label for="contact-topic">Topic <span class="muted">(optional)</span></label>
+          <select class="input" id="contact-topic" name="topic">
+            <option value="">Choose a topic</option>
+            <option>A question about a scent</option>
+            <option>Gifting</option>
+            <option>Something else</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="contact-message">Message</label>
+          <textarea
+            class="input"
+            id="contact-message"
+            name="message"
+            required
+            data-label="Message"
+            aria-describedby="contact-message-error"></textarea>
+          <p class="field-error" id="contact-message-error" aria-live="polite"></p>
+        </div>
+
+        <button class="btn" type="submit">Send message</button>
+        <p class="form-status" role="status" data-form-status></p>
+      </form>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { enhanceForms } from '../scripts/forms';
+  enhanceForms();
+</script>
+
+<style>
+  .contact {
+    display: grid;
+    gap: var(--space-l);
+  }
+  .contact-intro {
+    max-width: 30rem;
+  }
+  .contact-email a {
+    color: var(--color-evergreen);
+    font-weight: 600;
+    text-underline-offset: 0.2em;
+    text-decoration-color: var(--color-warm-gold);
+  }
+  .contact-form {
+    display: grid;
+    gap: var(--space-m);
+    max-width: 36rem;
+  }
+  .contact-form .btn {
+    justify-self: start;
+  }
+  .form-status {
+    color: var(--color-evergreen);
+    font-weight: 500;
+  }
+  @media (min-width: 60em) {
+    .contact {
+      grid-template-columns: 1fr 1.2fr;
+      gap: var(--space-2xl);
+    }
+  }
+</style>

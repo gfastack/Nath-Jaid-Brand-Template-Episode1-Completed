@@ -1,0 +1,113 @@
+---
+import { getCollection, getProductsByMood, collectionUrl } from '../data';
+
+interface Props {
+  collection: string;
+}
+
+const collection = getCollection(Astro.props.collection);
+const moods = collection.moods.map((mood) => ({
+  ...mood,
+  products: getProductsByMood(collection.slug, mood.slug),
+  href: `${collectionUrl(collection.slug)}?mood=${mood.slug}#shop`,
+}));
+---
+
+<ul role="list" class="moods">
+  {
+    moods.map((mood) => (
+      <li>
+        <a class="mood" href={mood.href}>
+          <span class="mood-swatches" aria-hidden="true">
+            {mood.products.map((p) => (
+              <span class="swatch" style={`--swatch: ${p.vesselColor}`} />
+            ))}
+          </span>
+          <span class="mood-label">{mood.label}</span>
+          <span class="mood-cue">{mood.cue}</span>
+          <span class="mood-products">
+            {mood.products.map((p) => p.name).join(', ')}
+            <span aria-hidden="true"> →</span>
+          </span>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .moods {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: 1px solid var(--color-rule);
+  }
+  .moods li {
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .moods li:nth-child(odd) {
+    border-right: 1px solid var(--color-rule);
+  }
+  .mood {
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+    height: 100%;
+    padding: var(--space-m) clamp(0.75rem, 2vw, 1.5rem);
+    text-decoration: none;
+    transition: background-color 0.3s var(--ease);
+  }
+  .moods li:nth-child(odd) .mood {
+    padding-left: 0;
+  }
+  .mood:hover {
+    background: var(--color-soft-ivory);
+  }
+  .mood-swatches {
+    display: flex;
+    gap: 0.25rem;
+  }
+  .swatch {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 50%;
+    background: var(--swatch);
+  }
+  .mood-label {
+    font-family: var(--font-heading);
+    font-size: var(--step-2);
+    line-height: 1.15;
+    color: var(--color-heading);
+  }
+  .mood-cue {
+    font-size: var(--step--1);
+    color: var(--color-muted);
+    line-height: 1.5;
+  }
+  .mood-products {
+    margin-top: auto;
+    padding-top: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-evergreen);
+  }
+
+  @media (min-width: 64em) {
+    .moods {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .moods li {
+      border-right: 1px solid var(--color-rule);
+    }
+    .moods li:last-child {
+      border-right: 0;
+    }
+    .moods li:nth-child(odd) .mood {
+      padding-left: clamp(0.75rem, 2vw, 1.5rem);
+    }
+    .moods li:first-child .mood {
+      padding-left: 0;
+    }
+  }
+</style>

@@ -1,0 +1,239 @@
+---
+// Copy source: brand/README.md (identity, mission, promise) and brand/voice.md
+import { Picture } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site, getCollection, collectionUrl, seasons, ACTIVE_COLLECTION } from '../data';
+
+const collection = getCollection(ACTIVE_COLLECTION);
+
+const promise = [
+  { title: 'A memorable fragrance', text: 'Scents with clear personalities, never generic names.' },
+  { title: 'A beautiful object', text: 'A candle that looks good even when it is not burning.' },
+  { title: 'A feeling', text: 'A fragrance that brings back a place, a season, a mood, or a memory.' },
+];
+---
+
+<BaseLayout
+  title="Our Story"
+  description="NATH & JAID creates candles inspired by seasons, memories, and everyday moments — made to make a room feel different the moment it's lit."
+>
+  <section class="section intro" aria-labelledby="about-title">
+    <div class="container intro-inner">
+      <p class="eyebrow">Our Story</p>
+      <h1 id="about-title">Fragrance that creates a feeling.</h1>
+      <p class="lead">
+        NATH &amp; JAID is a modern home-fragrance brand making candles inspired by seasons, memories, moods, and
+        everyday moments. We believe fragrance should be more than something that smells good.
+      </p>
+    </div>
+  </section>
+
+  <div class="story-hero">
+    <Picture
+      src={site.ourStoryImage.src}
+      alt={site.ourStoryImage.alt}
+      formats={['avif']}
+      fallbackFormat="webp"
+      widths={[640, 960, 1280, 1536]}
+      sizes="100vw"
+      loading="eager"
+      fetchpriority="high"
+    />
+  </div>
+
+  <section class="section section--ivory" aria-labelledby="moments-heading">
+    <div class="container split">
+      <div class="stack split-copy">
+        <h2 id="moments-heading">Fragrance for the moments you want to keep.</h2>
+      </div>
+      <div class="stack split-copy">
+        <p>
+          We make candles that change how a room feels the moment they are lit — warmer, calmer, brighter, and more
+          personal.
+        </p>
+        <p>
+          Each scent starts with a place, a season, or a memory, and is given a clear personality rather than a
+          generic name.
+        </p>
+        <blockquote class="mission">
+          <p class="display">
+            To transform everyday spaces through fragrances inspired by seasons, memories, and meaningful moments.
+          </p>
+          <footer class="eyebrow">Our mission</footer>
+        </blockquote>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="promise-heading">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Our promise</p>
+        <h2 id="promise-heading">Every candle should offer three things.</h2>
+      </div>
+      <ol role="list" class="promise">
+        {
+          promise.map((item, i) => (
+            <li>
+              <span class="promise-num" aria-hidden="true">
+                0{i + 1}
+              </span>
+              <h3>{item.title}</h3>
+              <p class="muted">{item.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--evergreen" aria-labelledby="approach-heading">
+    <div class="container approach">
+      <div class="stack">
+        <p class="eyebrow">Our approach</p>
+        <h2 id="approach-heading">A scent for every season.</h2>
+      </div>
+      <div class="stack">
+        <p class="lead">
+          Rather than offering the same scents all year, we introduce focused collections for each season and
+          occasion.
+        </p>
+        <p>Each one arrives with its own mood, made for the rooms, rituals, and memories of that time of year.</p>
+        <p>{collection.description}</p>
+        <ul role="list" class="seasons" aria-label="Seasonal collections">
+          {
+            seasons.map((s) => {
+              const current = s.name === collection.season;
+              return (
+                <li class:list={{ current }}>
+                  <span class="season-dot" style={`--dot: ${s.color}`} aria-hidden="true" />
+                  {s.name}
+                  {current && <span class="season-now">Now</span>}
+                </li>
+              );
+            })
+          }
+        </ul>
+        <p><a class="btn" href={collectionUrl(collection.slug)}>Shop {collection.name}</a></p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .intro {
+    padding-bottom: var(--space-l);
+  }
+  .intro-inner {
+    display: grid;
+    gap: var(--space-s);
+  }
+  .intro-inner > * {
+    max-width: 50rem;
+  }
+  .split {
+    display: grid;
+    gap: var(--space-l);
+    align-items: start;
+  }
+  .story-hero {
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+  }
+  .story-hero :global(picture),
+  .story-hero :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 60%;
+  }
+  .split-copy {
+    max-width: 32rem;
+  }
+  .mission {
+    margin-top: var(--space-l);
+    padding-left: var(--space-m);
+    border-left: 2px solid var(--color-warm-gold);
+  }
+  .mission .display {
+    font-size: var(--step-2);
+    line-height: 1.3;
+    color: var(--color-heading);
+  }
+  .mission footer {
+    margin-top: var(--space-s);
+  }
+  .promise {
+    display: grid;
+    gap: var(--space-l);
+  }
+  .promise li {
+    display: grid;
+    gap: 0.5rem;
+    padding-top: var(--space-m);
+    border-top: 1px solid var(--color-rule);
+  }
+  .promise-num {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--color-evergreen);
+  }
+  .approach {
+    display: grid;
+    gap: var(--space-l);
+  }
+  .approach .btn {
+    margin-top: var(--space-s);
+  }
+  .seasons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.75rem;
+    margin-top: var(--space-m);
+    padding-top: var(--space-m);
+    border-top: 1px solid var(--color-rule);
+    font-size: var(--step--1);
+    color: var(--color-muted);
+  }
+  .seasons li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .seasons .current {
+    color: var(--color-warm-cream);
+    font-weight: 600;
+  }
+  .season-dot {
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 50%;
+    background: var(--dot);
+    /* Thin cream ring keeps darker seasonal colors visible on Evergreen. */
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-warm-cream) 60%, transparent);
+  }
+  .season-now {
+    padding: 0.1rem 0.5rem;
+    border: 1px solid var(--color-warm-gold);
+    border-radius: 999px;
+    font-size: 0.6875rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  @media (min-width: 48em) {
+    .promise {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  @media (min-width: 60em) {
+    .split {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-2xl);
+    }
+    .approach {
+      grid-template-columns: 1fr 1.2fr;
+      gap: var(--space-2xl);
+    }
+  }
+</style>

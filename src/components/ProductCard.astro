@@ -1,0 +1,118 @@
+---
+import { Picture } from 'astro:assets';
+import { formatPrice, productUrl, type Product } from '../data';
+
+interface Props {
+  product: Product;
+  headingLevel?: 'h2' | 'h3';
+  sizes?: string;
+  eager?: boolean;
+}
+
+const {
+  product,
+  headingLevel: Heading = 'h3',
+  sizes = '(min-width: 64em) 22vw, 46vw',
+  eager = false,
+} = Astro.props;
+const [image] = product.images;
+---
+
+<article class="product-card" data-mood={product.mood}>
+  <div class="card-media">
+    {
+      image ? (
+        <Picture
+          src={image.src}
+          alt={image.alt}
+          formats={['avif']}
+          fallbackFormat="webp"
+          widths={[360, 540, 720, 960]}
+          sizes={sizes}
+          loading={eager ? 'eager' : 'lazy'}
+        />
+      ) : (
+        <div class="placeholder" role="img" aria-label={`Placeholder — ${product.name} photography coming soon`}>
+          Image coming soon
+        </div>
+      )
+    }
+  </div>
+  <div class="card-body">
+    <Heading class="card-title">
+      <a href={productUrl(product.slug)}>{product.name}</a>
+    </Heading>
+    <p class="card-notes">{product.shortNotes.join(' · ')}</p>
+    <p class="card-price">{formatPrice(product.price)}</p>
+  </div>
+</article>
+
+<style>
+  .product-card {
+    position: relative;
+    display: grid;
+    gap: var(--space-s);
+    align-content: start;
+  }
+  .card-media {
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
+    background: var(--color-soft-ivory);
+  }
+  .card-media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s var(--ease);
+  }
+  .product-card:hover .card-media :global(img) {
+    transform: scale(1.025);
+  }
+  .placeholder {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    border: 1px dashed var(--color-rule);
+    color: var(--color-muted);
+    font-size: var(--step--1);
+  }
+  .card-body {
+    display: grid;
+    gap: 0.25rem;
+  }
+  .card-title {
+    font-size: var(--step-2);
+    line-height: 1.15;
+  }
+  .card-title a {
+    text-decoration: none;
+  }
+  /* Whole card is clickable through the title link. */
+  .card-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .card-title a:focus-visible {
+    outline: none;
+  }
+  .card-title a:focus-visible::after {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 4px;
+  }
+  .product-card:hover .card-title a {
+    text-decoration: underline;
+    text-decoration-color: var(--color-warm-gold);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .card-notes {
+    font-size: var(--step--1);
+    color: var(--color-muted);
+    line-height: 1.5;
+  }
+  .card-price {
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+</style>

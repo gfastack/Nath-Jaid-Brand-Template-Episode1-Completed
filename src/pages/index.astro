@@ -1,0 +1,107 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CollectionHero from '../components/CollectionHero.astro';
+import ProductGrid from '../components/ProductGrid.astro';
+import ScentMoodLinks from '../components/ScentMoodLinks.astro';
+import FeaturedCarousel from '../components/FeaturedCarousel.astro';
+import { site, getCollection, getCollectionProducts, collectionUrl, ACTIVE_COLLECTION } from '../data';
+
+const collection = getCollection(ACTIVE_COLLECTION);
+const products = getCollectionProducts(collection.slug);
+---
+
+<BaseLayout description={`${site.description} ${collection.name}: ${collection.description}`}>
+  <CollectionHero
+    image={collection.hero}
+    eyebrow={collection.name}
+    heading={collection.tagline}
+    text={collection.intro}
+    cta={{ label: 'Shop the collection', href: collectionUrl(collection.slug) }}
+  />
+
+  <section class="section section--ivory" aria-labelledby="moods-heading">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Find your {collection.season.toLowerCase()}</p>
+        <h2 id="moods-heading">Shop by scent mood</h2>
+      </div>
+      <ScentMoodLinks collection={collection.slug} />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="collection-heading">
+    <div class="container">
+      <div class="section-head split-head">
+        <div class="stack">
+          <p class="eyebrow">{collection.name}</p>
+          <h2 id="collection-heading">{collection.gridHeading}</h2>
+        </div>
+        <p class="muted">{collection.description}</p>
+      </div>
+      <ProductGrid products={products} />
+      <p class="after-grid">
+        <a class="text-link" href={collectionUrl(collection.slug)}>Explore the collection</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--evergreen statement" aria-labelledby="statement-heading">
+    <div class="container statement-inner">
+      <h2 id="statement-heading" class="statement-heading">{site.tagline}</h2>
+      <div class="stack statement-copy">
+        <p class="lead">
+          We believe fragrance should be more than something that smells good. It should create a feeling.
+        </p>
+        <p>
+          Every NATH &amp; JAID candle is made to change a room the moment it is lit — warmer, calmer, brighter,
+          and a little more personal.
+        </p>
+        <p><a class="btn" href="/about">Our story</a></p>
+      </div>
+    </div>
+  </section>
+
+  <FeaturedCarousel collection={collection.slug} />
+</BaseLayout>
+
+<style>
+  .split-head {
+    max-width: none;
+    align-items: end;
+  }
+  .after-grid {
+    margin-top: var(--space-l);
+    text-align: center;
+  }
+
+  .statement {
+    padding-block: var(--space-2xl);
+  }
+  .statement-inner {
+    display: grid;
+    gap: var(--space-l);
+  }
+  .statement-heading {
+    font-size: clamp(3rem, 2rem + 5vw, 6.5rem);
+    line-height: 1;
+  }
+  .statement-copy {
+    max-width: 32rem;
+  }
+  .statement-copy .btn {
+    margin-top: var(--space-xs);
+  }
+
+  @media (min-width: 48em) {
+    .split-head {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-l);
+    }
+  }
+  @media (min-width: 60em) {
+    .statement-inner {
+      grid-template-columns: 1.2fr 1fr;
+      align-items: end;
+    }
+  }
+</style>

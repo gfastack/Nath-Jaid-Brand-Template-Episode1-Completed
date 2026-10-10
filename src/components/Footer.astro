@@ -1,0 +1,116 @@
+---
+import Logo from './Logo.astro';
+import { site, getCollection, getCollectionProducts, ACTIVE_COLLECTION, productUrl, collectionUrl } from '../data';
+
+const collection = getCollection(ACTIVE_COLLECTION);
+const products = getCollectionProducts(ACTIVE_COLLECTION);
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer on-dark">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <a href="/" class="footer-logo" aria-label="NATH & JAID home"><Logo variant="lockup-cream" /></a>
+      <p class="display footer-tagline">{site.tagline}</p>
+    </div>
+
+    <nav class="footer-nav" aria-label="Footer">
+      <div>
+        <h2 class="footer-heading">Shop</h2>
+        <ul role="list">
+          <li><a href={collectionUrl(collection.slug)}>{collection.name}</a></li>
+          {products.map((p) => <li><a href={productUrl(p.slug)}>{p.name}</a></li>)}
+        </ul>
+      </div>
+      <div>
+        <h2 class="footer-heading">NATH &amp; JAID</h2>
+        <ul role="list">
+          <li><a href="/about">Our Story</a></li>
+          <li><a href="/contact">Contact</a></li>
+          <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+          <li><a href="/bag">Bag</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="footer-heading">Follow</h2>
+        <ul role="list">
+          {
+            site.social.map((item) => (
+              <li>
+                <a href={item.href} target="_blank" rel="noopener noreferrer">
+                  {item.label}
+                  <span class="visually-hidden"> (opens in a new tab)</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </nav>
+  </div>
+
+  <div class="container footer-base">
+    <p>&copy; {year} NATH &amp; JAID. Seasonal candles &amp; home fragrance.</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    padding-top: var(--space-xl);
+    font-size: var(--step--1);
+  }
+  .footer-inner {
+    display: grid;
+    gap: var(--space-l);
+  }
+  .footer-logo {
+    display: block;
+    width: min(17rem, 100%);
+  }
+  .footer-logo :global(.logo) {
+    width: 100%;
+    height: auto;
+  }
+  .footer-tagline {
+    margin-top: var(--space-m);
+    font-size: var(--step-2);
+  }
+  .footer-nav {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+    gap: var(--space-l) var(--space-m);
+  }
+  .footer-heading {
+    margin-bottom: var(--space-s);
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-warm-gold);
+  }
+  .footer-nav li + li {
+    margin-top: 0.5rem;
+  }
+  .footer-nav a {
+    text-decoration: none;
+    color: var(--color-warm-cream);
+  }
+  .footer-nav a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+  .footer-base {
+    margin-top: var(--space-xl);
+    padding-block: var(--space-m);
+    border-top: 1px solid var(--color-rule);
+    color: var(--color-muted);
+    font-size: 0.75rem;
+  }
+  @media (min-width: 60em) {
+    .footer-inner {
+      grid-template-columns: 1fr 1.6fr;
+      gap: var(--space-2xl);
+    }
+  }
+</style>

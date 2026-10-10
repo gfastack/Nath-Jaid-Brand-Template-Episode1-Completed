@@ -1,0 +1,97 @@
+---
+import { Picture } from 'astro:assets';
+import type { Picture as PictureData } from '../data';
+
+interface Props {
+  image: PictureData;
+  eyebrow: string;
+  heading: string;
+  headingLevel?: 'h1' | 'h2';
+  text?: string;
+  cta?: { label: string; href: string };
+  eager?: boolean;
+}
+
+const { image, eyebrow, heading, headingLevel: Heading = 'h1', text, cta, eager = true } = Astro.props;
+---
+
+<section class="hero" aria-labelledby="hero-heading">
+  <div class="hero-media">
+    <Picture
+      src={image.src}
+      alt={image.alt}
+      formats={['avif']}
+      fallbackFormat="webp"
+      widths={[640, 960, 1280, 1672]}
+      sizes="100vw"
+      loading={eager ? 'eager' : 'lazy'}
+      fetchpriority={eager ? 'high' : undefined}
+    />
+  </div>
+  <div class="container hero-content">
+    <div class="hero-copy">
+      <p class="eyebrow">{eyebrow}</p>
+      <Heading id="hero-heading" class="hero-heading">{heading}</Heading>
+      {text && <p class="lead">{text}</p>}
+      {cta && <a class="btn" href={cta.href}>{cta.label}</a>}
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    display: grid;
+  }
+  .hero-media {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+  }
+  .hero-media :global(picture),
+  .hero-media :global(img) {
+    width: 100%;
+    height: 100%;
+  }
+  .hero-media :global(img) {
+    object-fit: cover;
+    object-position: 72% 60%;
+  }
+  .hero-content {
+    padding-block: var(--space-l) var(--space-xl);
+  }
+  .hero-copy {
+    display: grid;
+    gap: var(--space-s);
+    justify-items: start;
+    max-width: 30rem;
+  }
+  .hero-copy .btn {
+    margin-top: var(--space-xs);
+  }
+  .hero-heading {
+    font-size: clamp(2.75rem, 2rem + 3.6vw, 5rem);
+    line-height: 1.02;
+  }
+
+  /* Wide screens: copy sits in the photo's clean left negative space. */
+  @media (min-width: 64em) {
+    .hero-media {
+      grid-area: 1 / 1;
+      aspect-ratio: 16 / 9;
+      max-height: calc(100svh - 7rem);
+      min-height: 34rem;
+      width: 100%;
+    }
+    .hero-media :global(img) {
+      object-position: 70% 50%;
+    }
+    .hero-content {
+      grid-area: 1 / 1;
+      align-self: center;
+      padding-block: var(--space-l);
+    }
+    .hero-copy {
+      max-width: min(27rem, 34vw);
+    }
+  }
+</style>
