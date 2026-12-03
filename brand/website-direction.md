@@ -195,11 +195,13 @@ The bag is stored only in the visitor's browser. It shows each candle with its i
 
 Approved logo files live in [`logo/`](./logo/). The MVP uses two of them:
 
-| Placement | Source file | Treatment |
-|---|---|---|
-| Header | `concept1-serif-wordmark-transparent.svg` | Evergreen wordmark with Gold ampersand, without the “Candles · Home Fragrance” subline (too small to read at header size) |
-| Footer | `concept1-serif-wordmark-on-evergreen-transparent.svg` | Full lockup in Cream on the Evergreen footer |
-| Favicon | `concept2-monogram-seal.svg` | Monogram seal cropped to the circle, on a Cream tile |
+| Placement | Source file | Treatment | Crop (SVG `viewBox`) |
+|---|---|---|---|
+| Header | `concept1-serif-wordmark-transparent.svg` | Evergreen wordmark with Gold ampersand. Keep only the first three `<path>` elements (the letters and ampersand); drop the “Candles · Home Fragrance” subline path and the two gold `<line>` rules, which are too small to read at header size | `124 208 950 148` |
+| Footer | `concept1-serif-wordmark-on-evergreen-transparent.svg` | Full lockup in Cream on the Evergreen footer, unchanged | `124 208 950 216` |
+| Favicon | `concept2-monogram-seal.svg` | Monogram seal cropped to the circle; replace the background rectangle with a Warm Cream tile (`rx="96"`) matching the crop | `216 96 468 468` |
+
+Generate these crops from the source files at build time rather than editing the files in `logo/`.
 
 The Concept 3 botanical files are not used in the MVP. [`logo/overview.png`](./logo/overview.png) shows all three concepts.
 

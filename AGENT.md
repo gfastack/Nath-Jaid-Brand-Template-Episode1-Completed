@@ -79,17 +79,17 @@ Do not add a craft section or a seasonal-philosophy section to the homepage. Pro
 
 ## Implementation
 
-The reference MVP is an [Astro](https://astro.build/) static site. See [`README.md`](./README.md) for commands.
+Build a static site with as few dependencies as possible. The reference MVP uses [Astro](https://astro.build/) with this structure:
 
 | Path | Purpose |
 |---|---|
-| `src/data/` | Collections, products, scent moods, navigation, and seasons (the only place product facts live in code) |
-| `src/styles/global.css` | Color and type tokens, buttons, forms, focus states |
+| `src/data/` | Collections, products, scent moods, navigation, company details, and seasons, transcribed from `brand/` (the only place product facts live in code) |
+| `src/styles/global.css` | Color and type tokens from `brand/color.md` and `brand/typography.md`, plus buttons, forms, and focus states |
 | `src/components/` | Reusable UI components |
 | `src/pages/` | Routes |
-| `scripts/build-logos.mjs` | Crops the approved logo SVGs from `brand/logo/` into `public/brand/` before each build |
+| `scripts/build-logos.mjs` | Crops the approved logo SVGs from `brand/logo/` (crop values in [`brand/website-direction.md`](./brand/website-direction.md#logo-usage-on-the-website)) into `public/brand/` before each build |
 
-Images are imported from `brand/product/images/` and optimized at build time, so do not copy them into `src/` or `public/`.
+Import images directly from `brand/product/images/` and optimize them at build time (AVIF with WebP fallback, responsive widths). Do not copy them into `src/` or `public/`.
 
 ## Quality Requirements
 
